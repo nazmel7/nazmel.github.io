@@ -167,4 +167,188 @@
     }
 
     @keyframes pulse {
-      0%,
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.55; }
+    }
+
+    /* Scrawled Brand Mark */
+    .brand-mark {
+      font-family: 'Reenie Beanie', cursive;
+      font-size: clamp(4.2rem, 9vw, 6.2rem);
+      color: var(--accent);
+      line-height: 0.9;
+      margin-bottom: 0.6rem;
+      letter-spacing: 0.03em;
+      transform: rotate(-3deg); /* Subtle hand-scrawled slant */
+      text-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .headline {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+      margin-bottom: 0.75rem;
+      color: #ffffff;
+    }
+
+    .description {
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 2.75rem;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+
+    .time-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      backdrop-filter: blur(12px);
+      padding: 1rem 0.5rem;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .time-card:hover {
+      border-color: rgba(114, 242, 179, 0.22);
+      background: rgba(114, 242, 179, 0.035);
+    }
+
+    .time-val {
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.35rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-unit {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 520px) {
+      .countdown-grid { gap: 0.55rem; }
+      .time-card { padding: 0.95rem 0.35rem; }
+      .headline { letter-spacing: -0.04em; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <div id="splash-screen">
+    <svg class="signature-svg" viewBox="0 0 600 250">
+      <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" class="signature-text">
+        Nazmel
+      </text>
+    </svg>
+  </div>
+
+  <main class="container" id="main-content">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Coming Soon
+    </div>
+
+    <div class="brand-mark">
+      Nazmel
+    </div>
+
+    <h1 class="headline">
+      Crafting Something Unique.
+    </h1>
+
+    <div class="countdown-grid">
+      <div class="time-card">
+        <span class="time-val" id="days">00</span>
+        <span class="time-unit">Days</span>
+      </div>
+      <div class="time-card">
+        <span class="time-val" id="hours">00</span>
+        <span class="time-unit">Hours</span>
+      </div>
+      <div class="time-card">
+        <span class="time-val" id="minutes">00</span>
+        <span class="time-unit">Mins</span>
+      </div>
+      <div class="time-card">
+        <span class="time-val" id="seconds">00</span>
+        <span class="time-unit">Secs</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const textElement = document.querySelector('.signature-text');
+    const splash = document.getElementById('splash-screen');
+    const mainContent = document.getElementById('main-content');
+
+    const hasSeenSplash = sessionStorage.getItem('nazmel_splash_seen');
+
+    if (hasSeenSplash) {
+      document.body.classList.add('no-splash');
+    } else {
+      document.fonts.ready.then(() => {
+        const length = textElement.getComputedTextLength() * 3.5;
+        textElement.style.strokeDasharray = length;
+        textElement.style.strokeDashoffset = length;
+        textElement.classList.add('animate');
+
+        setTimeout(() => {
+          splash.classList.add('hidden');
+          mainContent.classList.add('visible');
+          sessionStorage.setItem('nazmel_splash_seen', 'true');
+        }, 2800);
+      });
+    }
+
+    const targetDate = new Date("2027-12-31T00:00:00").getTime();
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = String(d).padStart(2, '0');
+      document.getElementById('hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
